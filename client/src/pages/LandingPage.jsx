@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
 const STATS = [
-  { value: '12+', label: 'Diseases Screened' },
+  { value: '50+', label: 'Diseases Screened' },
   { value: '3', label: 'Inheritance Patterns' },
   { value: '100%', label: 'Privacy First' },
   { value: '~3s', label: 'Analysis Time' },

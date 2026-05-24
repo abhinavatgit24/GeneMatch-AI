@@ -37,15 +37,26 @@ export default function Footer() {
 
           {/* Tech */}
           <div>
-            <h4 className="text-white text-sm font-semibold mb-3">Built With</h4>
-            <div className="flex flex-wrap gap-2">
-              {['React', 'Node.js', 'MongoDB', 'Express', 'Tailwind', 'Recharts'].map(tech => (
-                <span key={tech}
-                  className="text-xs bg-white/5 border border-white/10 text-slate-400 px-2.5 py-1 rounded-full">
-                  {tech}
-                </span>
-              ))}
-            </div>
+            <h4 className="text-white text-sm font-semibold mb-3">Data Sources</h4>
+            <div className="flex flex-wrap gap-2 inline-flex w-[380px]">
+  {[
+    'Curated genomic datasets',
+    'Clinical risk interpretation models',
+    'Public hereditary disease databases',
+    'Clinical hereditary disorder references',
+    'Biomedical genomics research archives'
+    
+  ].map((tech, index) => (
+    <span
+      key={tech}
+      className={`text-xs bg-white/5 border border-white/10 text-slate-400 px-2.5 py-1 rounded-full
+  ${index === 0 ? 'after:block after:w-full after:content-[""]' : ''}
+`}
+    >
+      {tech}
+    </span>
+  ))}
+</div>
           </div>
         </div>
 

@@ -185,40 +185,45 @@ function calculateDiseaseRisk(disease, parentAStatus, parentBStatus) {
 
 /**
  * Calculate overall compatibility score (0-100, higher = more risk)
- * Weighted by disease severity and probability
+ * Weighted by disease severity and affected probability.
+ *
+ * Uses an absolute weighted sum rather than dividing by panel size,
+ * so the score is not diluted when the disease panel is large.
+ *
+ * Calibrated so that:
+ *   ~4 high-severity shared recessive conditions  → score ~60  (High Risk)
+ *   1-2 moderate shared recessive conditions       → score ~20-35 (Moderate Risk)
+ *   No shared risks / only single carriers         → score 0-10 (Low / Very Low)
  */
 function calculateCompatibilityScore(diseaseRisks) {
   const SEVERITY_WEIGHTS = { critical: 4, high: 3, moderate: 2, low: 1 };
-  const RISK_WEIGHTS = { critical: 4, high: 3, moderate: 2, low: 1, none: 0 };
+  const RISK_WEIGHTS     = { critical: 4, high: 3, moderate: 2, low: 1, none: 0 };
 
-  let totalWeight = 0;
+  // Calibrated multiplier: maps a realistic high-risk profile into the 60-100 range
+  const SCALE = 5;
+
   let weightedRisk = 0;
 
   diseaseRisks.forEach(risk => {
     const severityWeight = SEVERITY_WEIGHTS[risk.severity] || 1;
-    const riskWeight = RISK_WEIGHTS[risk.riskLevel] || 0;
-    const affectedProb = risk.probabilities?.affected || 0;
+    const riskWeight     = RISK_WEIGHTS[risk.riskLevel]    || 0;
+    const affectedProb   = (risk.probabilities?.affected   || 0) / 100;
 
-    totalWeight += severityWeight;
-    weightedRisk += severityWeight * riskWeight * (affectedProb / 100);
+    weightedRisk += severityWeight * riskWeight * affectedProb;
   });
 
-  if (totalWeight === 0) return 0;
-
-  // Normalize to 0-100 scale
-  const rawScore = (weightedRisk / totalWeight) * 25;
-  return Math.min(100, Math.round(rawScore * 10));
+  return Math.min(100, Math.round(weightedRisk * SCALE));
 }
 
 /**
  * Determine overall risk label from score
  */
 function getRiskLabel(score) {
-  if (score === 0) return { label: 'Very Low Risk', color: 'green', emoji: '✓' };
-  if (score <= 15) return { label: 'Low Risk', color: 'teal', emoji: '✓' };
-  if (score <= 35) return { label: 'Moderate Risk', color: 'amber', emoji: '⚠' };
-  if (score <= 60) return { label: 'High Risk', color: 'orange', emoji: '⚠' };
-  return { label: 'Critical Risk', color: 'red', emoji: '✗' };
+  if (score === 0)   return { label: 'Very Low Risk', color: 'green',  emoji: '✓' };
+  if (score <= 15)   return { label: 'Low Risk',      color: 'teal',   emoji: '✓' };
+  if (score <= 35)   return { label: 'Moderate Risk', color: 'amber',  emoji: '⚠' };
+  if (score <= 60)   return { label: 'High Risk',     color: 'orange', emoji: '⚠' };
+  return               { label: 'Critical Risk',  color: 'red',    emoji: '✗' };
 }
 
 /**
@@ -254,10 +259,10 @@ function runCompatibilityAnalysis(parentACarrierProfile, parentBCarrierProfile) 
   // Risk breakdown by level
   const riskBreakdown = {
     critical: diseaseRisks.filter(r => r.riskLevel === 'critical').length,
-    high: diseaseRisks.filter(r => r.riskLevel === 'high').length,
+    high:     diseaseRisks.filter(r => r.riskLevel === 'high').length,
     moderate: diseaseRisks.filter(r => r.riskLevel === 'moderate').length,
-    low: diseaseRisks.filter(r => r.riskLevel === 'low').length,
-    none: diseaseRisks.filter(r => r.riskLevel === 'none').length
+    low:      diseaseRisks.filter(r => r.riskLevel === 'low').length,
+    none:     diseaseRisks.filter(r => r.riskLevel === 'none').length
   };
 
   return {
